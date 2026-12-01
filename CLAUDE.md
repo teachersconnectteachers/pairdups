@@ -279,9 +279,33 @@ publishing OFF → goes live automatically when Google approves. NOTE: each trac
 has its OWN country list — the closed test (Alpha) is still 178 countries, left
 untouched. Once live, Stripe charges are real money: watch the Stripe dashboard.
 
+**PRODUCTION REJECTION (Nov 26) — Misleading Claims policy, "App store listing
+mismatch: installed icon differs from store listing."** Root cause: the app's
+Android launcher icon was still Capacitor's DEFAULT PLACEHOLDER (blue "X" on a
+white tile) — the pear icon had only ever been uploaded to the store listing, never
+put into the app. (Testers' home screens showed the blue X all along.) Fix, Nov 30:
+Android Studio → right-click `app` → New → **Image Asset** → Launcher Icons
+(Adaptive and Legacy), name `ic_launcher` (overwrite), Foreground = Image
+`Assets\pairdups-icon-launcher-1024.png` (owner's PC), Trim No, Resize 75%;
+Background = Color `#FFFFFF`. Generated `.webp` files in `mipmap-*` (replacing the
+`.png` placeholders) + adaptive `ic_launcher.xml`. Verified on the emulator's app
+drawer. Rebuilt as **3 (1.0.2)** and resubmitted to Production Nov 30 (full
+rollout, US + Canada; replaces the rejected 2 (1.0.1)). No appeal needed.
+- **⚠ The new icon files exist ONLY on the owner's PC** (`android/app/src/main/res/
+  mipmap-*`), not in GitHub — the repo still has the blue-X `.png` placeholders. A
+  fresh clone/rebuild would bring the blue X back and trigger the same rejection.
+  Get them into the repo (owner commits + pushes from his PC, or sends the files),
+  and make sure no old `ic_launcher*.png` remains beside the `.webp` files
+  (duplicate-resource build error).
+- **Backlog for 1.0.3:** pears look a bit small on the home screen — redo Image
+  Asset with Resize ~95–100%, and update the store hi-res icon to match so the two
+  stay consistent (the mismatch rule is what got us rejected).
+
 **Version history:** `1 (1.0)` — closed test, released Oct 29. `2 (1.0.1)` —
-closed test Nov 20 (fixes PR #31–#41); promoted to **Production** Nov 21.
-**Next build must be `versionCode 3`.**
+closed test Nov 20 (fixes PR #31–#41); promoted to Production Nov 21 → **REJECTED**
+Nov 26 (icon mismatch). `3 (1.0.2)` — pear launcher icon; submitted to
+**Production** Nov 30. **Next build must be `versionCode 4`.** (Uploading a bundle,
+even to a draft that's later discarded, consumes its versionCode.)
 
 ## Pre-launch checklist status (code)
 
@@ -330,8 +354,9 @@ push banners are absent until v1.1.
   generated and backed up; signed release `.aab` built in Android Studio.
 - **Stage 7 — Submit via Play Console. IN PROGRESS.** App APPROVED Oct 29;
   closed test COMPLETED Nov 20 (12+ testers, 14 days); production access
-  GRANTED Nov 21; v1.0.1 promoted to Production (US + Canada) and IN REVIEW
-  Nov 21. Remaining: Google's production review → live on the Play Store.
+  GRANTED Nov 21; v1.0.1 promoted to Production (US + Canada) → REJECTED Nov 26
+  (launcher icon ≠ store icon); v1.0.2 with the pear launcher icon resubmitted
+  Nov 30, IN REVIEW. Remaining: Google's production review → live on the Play Store.
 - **Stage 8 — Post-launch.** iOS via cloud Mac; updates repeat Stages 4→7.
 
 ### Releasing a new Android build (do this for ANY index.html change)
@@ -366,6 +391,9 @@ Android Studio's built-in Terminal = PowerShell). Steps:
    **Create new release** (NOT "Promote release" on an old release page) → upload
    the `.aab` → release notes inside the `<en-US>…</en-US>` tags → Next → Save and
    publish. Release name auto-fills as "versionCode (versionName)".
+- **Before any release, check the launcher icon** on the emulator's app drawer
+  (green ▶ Run) — it must match the Play Store hi-res icon, or Google rejects the
+  release under Misleading Claims.
 - **Don't accept tool upgrades right before a release** (Android Studio's "AGP
   Upgrade Assistant" / "Gradle Daemon toolchain" / "new Gradle version" prompts,
   npm's "new major version" notice). The harmless warnings
