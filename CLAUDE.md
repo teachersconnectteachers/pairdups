@@ -291,7 +291,7 @@ Background = Color `#FFFFFF`. Generated `.webp` files in `mipmap-*` (replacing t
 `.png` placeholders) + adaptive `ic_launcher.xml`. Verified on the emulator's app
 drawer. Rebuilt as **3 (1.0.2)** and resubmitted to Production Nov 30 (full
 rollout, US + Canada; replaces the rejected 2 (1.0.1)). No appeal needed.
-- **⚠ The new icon files exist ONLY on the owner's PC** (`android/app/src/main/res/
+- **✅ RESOLVED by PR #46 (Nov 30) — icon files now in the repo.** Originally they existed only on the owner's PC (`android/app/src/main/res/
   mipmap-*`), not in GitHub — the repo still has the blue-X `.png` placeholders. A
   fresh clone/rebuild would bring the blue X back and trigger the same rejection.
   Get them into the repo (owner commits + pushes from his PC, or sends the files),
@@ -370,35 +370,98 @@ server-side and apply to the app immediately.) Watch for client↔server
 mismatches: e.g. the old 1.0 app sends existing subscribers to `create-checkout`,
 which the new backend refuses with `already_subscribed` → "Checkout setup failed".
 
-Owner's local project: `C:\Users\Windows\PairdUps-app` (a clone of this repo;
-Android Studio's built-in Terminal = PowerShell). Steps:
-1. Terminal: `git status` then `git pull`. (Local edits to
-   `android/app/capacitor.build.gradle`, `android/capacitor.settings.gradle`,
-   `package.json`, `package-lock.json` are normal setup changes — leave them.)
-2. `npx cap sync android` — copies `public/` into
-   `android\app\src\main\assets\public`. Verify the new code landed, e.g.
-   `Select-String -Path android\app\src\main\assets\public\index.html -Pattern "<newFunctionName>"`.
-3. Bump the version in **Gradle Scripts → `build.gradle (Module :app)`** →
-   `defaultConfig` (`versionCode` +1, `versionName`), then ≡ → File → **Sync
-   Project with Gradle Files** (no Build panel opening = success). NOTE: the
-   version bump is a LOCAL edit — the repo's copy of `android/app/build.gradle`
-   still says `versionCode 1`; trust Play Console's version history, not the repo.
-4. ≡ → **Build → Generate Signed App Bundle or APK…** (or Shift+Shift, type
-   "Generate Signed") → **Android App Bundle** → keystore `.jks` + passwords from
-   Dashlane → **release** → Create. Output:
-   `android\app\release\app-release.aab` (open with `explorer android\app\release`).
-5. Play Console → Test and release → Testing → Closed testing → Alpha →
-   **Create new release** (NOT "Promote release" on an old release page) → upload
-   the `.aab` → release notes inside the `<en-US>…</en-US>` tags → Next → Save and
-   publish. Release name auto-fills as "versionCode (versionName)".
-- **Before any release, check the launcher icon** on the emulator's app drawer
-  (green ▶ Run) — it must match the Play Store hi-res icon, or Google rejects the
-  release under Misleading Claims.
-- **Don't accept tool upgrades right before a release** (Android Studio's "AGP
-  Upgrade Assistant" / "Gradle Daemon toolchain" / "new Gradle version" prompts,
-  npm's "new major version" notice). The harmless warnings
-  `MODULE_TYPELESS_PACKAGE_JSON` and "Using flatDir should be avoided" are
-  expected for this Capacitor project.
+**THE OWNER IS A ROOKIE AT THIS AND COUNTS ON CLAUDE TO KEEP HIM SAFE.** Walk him
+through this checklist ONE step at a time, give exact copy-paste commands, and
+have him send a screenshot after each check before moving on. Never skip the
+STOP checks in steps 1 and 3 — they are what keep the blue-X placeholder icon
+(which got the app rejected Nov 26) from ever shipping again.
+
+Owner's local project: `C:\Users\Windows\PairdUps-app` (a clone of this repo).
+All commands go in Android Studio's **Terminal** tab (Alt+F12; it's PowerShell),
+one at a time.
+
+**Step 1 — Be on `main` and up to date (the "branch rule").** Android Studio
+builds from whatever files are in the folder RIGHT NOW, and those files change
+with the current git branch. If the folder is on an old/other branch or out of
+date, the bundle silently contains old code or the OLD ICON. (Nov 30 example: the
+owner ran `git checkout main` before PR #46 was merged, so his folder briefly had
+the blue-X files again — building then would have shipped the blue X.) Run:
+```
+git checkout main
+git pull
+git status
+```
+✅ `git status` must say **`On branch main`** and **`Your branch is up to date
+with 'origin/main'`**. Modified-but-unstaged `android/app/build.gradle`,
+`android/app/capacitor.build.gradle`, `android/capacitor.settings.gradle`,
+`package.json`, `package-lock.json` are normal local setup — leave them.
+🛑 STOP if it names any other branch or says "behind"/"diverged".
+
+**Step 2 — Copy the website code into the app.**
+```
+npx cap sync android
+```
+✅ Ends with `Sync finished`. If this release includes a code change, verify it
+landed (swap in a function name from the change):
+`Select-String -Path android\app\src\main\assets\public\index.html -Pattern "<newFunctionName>"`
+→ must print a line.
+
+**Step 3 — ICON CHECK (never skip).**
+```
+Get-ChildItem android\app\src\main\res -Recurse -Filter "ic_launcher*.png"
+```
+✅ Must print **NOTHING**. (Any `ic_launcher*.png` = the Capacitor blue X is back.)
+```
+(Get-ChildItem android\app\src\main\res -Recurse -Filter "ic_launcher*.webp").Count
+```
+✅ Must print **15** (launcher + foreground + round × 5 sizes).
+🛑 STOP on either failure — don't build. Re-check Step 1, or restore with
+`git checkout main -- android/app/src/main/res` and re-run Step 3.
+
+**Step 4 — Bump the version.** Gradle Scripts → `build.gradle (Module :app)` →
+`defaultConfig` → `versionCode` = the number in "Version history" above
+("Next build must be versionCode N"), and `versionName` +1 (e.g. `"1.0.3"`). Then
+≡ → File → **Sync Project with Gradle Files** (no Build panel opening = success).
+The version bump is a LOCAL edit (the repo's `android/app/build.gradle` still says
+`versionCode 1`) — trust Play Console's version history, not the repo.
+
+**Step 5 — See the icon with your own eyes.** Green **▶ Run** (device "Medium Phone
+API 37.0") → emulator → Home → swipe up → **PairdUps must show the pears**, not a
+blue X. Also open the app and quickly check whatever changed.
+
+**Step 6 — Build the signed bundle.** ≡ → **Build → Generate Signed App Bundle or
+APK…** (or Shift+Shift, type "Generate Signed") → **Android App Bundle** → keystore
+`.jks` + passwords from Dashlane (never paste them in chat) → **release** → Create.
+✅ "Generated Signed Bundle" popup / BUILD SUCCESSFUL. File:
+`android\app\release\app-release.aab` (`explorer android\app\release`; check its
+time is just now).
+
+**Step 7 — Upload to Play Console.**
+- Normal update → **Test and release → Production → Create new release**.
+- Bigger/riskier change → first **Testing → Closed testing → Alpha → Create new
+  release**, verify on the phone, then **Promote release → Production**.
+- Upload the `.aab` → confirm it shows the NEW "versionCode (versionName)" → release
+  notes inside `<en-US>…</en-US>` → Next. The "no deobfuscation file" warning is
+  harmless. → **Save** → **Publishing overview** → **Send for review**.
+- NEVER click "Promote release" on an OLD release page — it ships the old build.
+
+**Never do these (each one can bring the blue X back or break the build):**
+- Never run `npx cap add android`, and never delete/recreate the `android` folder —
+  Capacitor would regenerate its default blue-X icons. (`npx cap sync android` is
+  safe.)
+- Never run Android Studio's **Image Asset** tool unless intentionally changing the
+  icon (planned for 1.0.3: bigger pears) — and then update the Play Store hi-res
+  icon to match, and commit + PR the new icon files (as in PR #46).
+- Don't accept tool upgrades right before a release (Android Studio's "AGP Upgrade
+  Assistant" / "Gradle Daemon toolchain" / "new Gradle version" prompts, npm's "new
+  major version" notice). The warnings `MODULE_TYPELESS_PACKAGE_JSON` and "Using
+  flatDir should be avoided" are expected and harmless.
+
+**Icon files are in the repo since PR #46 (Nov 30):** 15 `.webp` files in
+`android/app/src/main/res/mipmap-*` + adaptive `mipmap-anydpi-v26/*.xml` +
+`android/app/src/main/ic_launcher-playstore.png`. The owner's git commits use his
+private GitHub noreply email (`52838872+teachersconnectteachers@users.noreply.github.com`,
+set via `git config --global`); the repo is PUBLIC, so never commit with his Gmail.
 
 ## Test accounts
 
