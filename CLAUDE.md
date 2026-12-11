@@ -179,7 +179,7 @@ deploy from there. `create-checkout` (new subscriptions), `manage-subscription`
    on the welcome/login screen — no more half-logged-in state where writes fail.
    (Brendan's suggestion, Nov 9.)
 
-## Google Play submission progress (updated Nov 20, 2026)
+## Google Play submission progress (updated Dec 10, 2026)
 
 **Store assets — DONE (all created, delivered, saved on owner's PC):**
 - App icon (512 store + 1024 launcher), feature graphic (1024×500), 8 final
@@ -291,12 +291,9 @@ Background = Color `#FFFFFF`. Generated `.webp` files in `mipmap-*` (replacing t
 `.png` placeholders) + adaptive `ic_launcher.xml`. Verified on the emulator's app
 drawer. Rebuilt as **3 (1.0.2)** and resubmitted to Production Nov 30 (full
 rollout, US + Canada; replaces the rejected 2 (1.0.1)). No appeal needed.
-- **✅ RESOLVED by PR #46 (Nov 30) — icon files now in the repo.** Originally they existed only on the owner's PC (`android/app/src/main/res/
-  mipmap-*`), not in GitHub — the repo still has the blue-X `.png` placeholders. A
-  fresh clone/rebuild would bring the blue X back and trigger the same rejection.
-  Get them into the repo (owner commits + pushes from his PC, or sends the files),
-  and make sure no old `ic_launcher*.png` remains beside the `.webp` files
-  (duplicate-resource build error).
+- **✅ RESOLVED by PR #46 (Nov 30):** the pear icon files are now in the repo
+  (15 `.webp` in `android/app/src/main/res/mipmap-*`, no `ic_launcher*.png`). The
+  release checklist's Step 3 icon check guards this on every build.
 - **Backlog for 1.0.3:** pears look a bit small on the home screen — redo Image
   Asset with Resize ~95–100%, and update the store hi-res icon to match so the two
   stay consistent (the mismatch rule is what got us rejected).
@@ -304,8 +301,37 @@ rollout, US + Canada; replaces the rejected 2 (1.0.1)). No appeal needed.
 **Version history:** `1 (1.0)` — closed test, released Oct 29. `2 (1.0.1)` —
 closed test Nov 20 (fixes PR #31–#41); promoted to Production Nov 21 → **REJECTED**
 Nov 26 (icon mismatch). `3 (1.0.2)` — pear launcher icon; submitted to
-**Production** Nov 30. **Next build must be `versionCode 4`.** (Uploading a bundle,
-even to a draft that's later discarded, consumes its versionCode.)
+**Production** Nov 30 → **APPROVED & LIVE** (Play Console → Publishing overview →
+Submission activity #7 = "Published"; noticed Dec 10 — Google sent NO approval email,
+so check Submission activity rather than waiting for one). **Next build must be
+`versionCode 4`.** (Uploading a bundle, even to a draft that's later discarded,
+consumes its versionCode.)
+
+**🎉 LIVE ON GOOGLE PLAY (US + Canada) as of ~Dec 2026, v1.0.2.**
+
+**⚠ TOP PRIORITY OPEN ISSUE (found Dec 10) — in-app payments policy compliance.**
+Premium/Gold are digital subscriptions sold inside the Android app via Stripe
+(`subscribeToPlan()` → `create-checkout` → `window.location.href` to Stripe
+Checkout). Google Play's Payments policy requires Google Play Billing for digital
+goods EXCEPT in eligible regions where the developer ENROLLS in the applicable
+program (Play Console → Settings/Setup → **Alternative billing** / external links).
+- **US:** alternative billing is allowed (Epic v. Google injunction; Google's "Alternative
+  billing in the US" / "External content links" programs) — but the app is NOT yet
+  enrolled. Enroll + confirm the program's requirements (choice screen? transaction
+  reporting? fees?) before scaling.
+- **Canada:** not in the US/UK/EEA lists found; Play Billing is likely REQUIRED there.
+  Options: enroll if Canada is eligible (e.g. user choice billing), implement Play
+  Billing, or temporarily remove Canada from Production → Countries / regions (no
+  rebuild) until resolved.
+- Google's approval does NOT mean payments compliance was checked; enforcement can
+  come later (update rejection or removal). Resolve before marketing pushes.
+- **Same question blocks iOS:** Apple Guideline 3.1.1 requires In-App Purchase for
+  digital subscriptions; since May 2025 the **US storefront** may link/button out to
+  an external (Stripe) checkout without an entitlement, but other storefronts
+  (incl. Canada) still need IAP, and whether Apple also expects IAP alongside in
+  the US (3.1.3(b)) is unsettled. Decide the cross-platform payments strategy
+  (e.g. native store billing on both via RevenueCat, vs. US-only external links)
+  BEFORE building the iOS app.
 
 ## Pre-launch checklist status (code)
 
@@ -352,11 +378,11 @@ push banners are absent until v1.1.
   complete. See "Google Play submission progress" above.
 - **Stage 6 — Signing key + release build. DONE (Nov 2026):** upload key
   generated and backed up; signed release `.aab` built in Android Studio.
-- **Stage 7 — Submit via Play Console. IN PROGRESS.** App APPROVED Oct 29;
-  closed test COMPLETED Nov 20 (12+ testers, 14 days); production access
-  GRANTED Nov 21; v1.0.1 promoted to Production (US + Canada) → REJECTED Nov 26
-  (launcher icon ≠ store icon); v1.0.2 with the pear launcher icon resubmitted
-  Nov 30, IN REVIEW. Remaining: Google's production review → live on the Play Store.
+- **Stage 7 — Submit via Play Console. ✅ DONE.** App APPROVED Oct 29; closed test
+  COMPLETED Nov 20; production access GRANTED Nov 21; v1.0.1 REJECTED Nov 26
+  (launcher icon ≠ store icon); **v1.0.2 APPROVED & LIVE on Google Play (US +
+  Canada)** (resubmitted Nov 30; "Published" seen Dec 10). Open: payments-policy
+  compliance (see "TOP PRIORITY OPEN ISSUE" above).
 - **Stage 8 — Post-launch.** iOS via cloud Mac; updates repeat Stages 4→7.
 
 ### Releasing a new Android build (do this for ANY index.html change)
