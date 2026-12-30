@@ -310,11 +310,13 @@ consumes its versionCode.)
 **🎉 LIVE ON GOOGLE PLAY since Dec 7, 2026, v1.0.2** (launched in US + Canada;
 public listing confirmed in incognito Dec 10).
 
-**Canada temporarily removed from Production (Dec 10)** until billing is compliant
-there. The change was queued in Publishing overview as "Remove 1 country / region:
-Canada"; confirm in Submission activity that it was submitted and published. The
-closed-test track keeps its own country list. The owner is in Canada, so test new
-builds through the closed track.
+**Canada temporarily removed from Production (published Dec 10, Submission activity
+#8)** until billing is compliant there. The closed-test track keeps its own country
+list. The owner is in Canada, so test new builds through the closed track.
+
+**Play policy notice (Dec 9), deadline Feb 15, 2027:** new memory-usage thresholds
+(check Play Console → Android vitals) and a code-optimization rule for apps with more
+than 10 MB of DEX code (the whole PairdUps install is ~3 MB, so it should not apply).
 
 **⚠ TOP PRIORITY OPEN ISSUE — in-app payments policy compliance (rechecked Dec 29).**
 Premium/Gold are digital subscriptions sold inside the Android app via Stripe
@@ -328,10 +330,17 @@ Approval did not mean payments were checked; enforcement can come later.
   External content links (answer/16470497) has similar terms. Both are US only.
 - **Fee comparison (approx.):** Stripe + 10% = ~$0.94 on $4.99 and ~$1.59 on $9.99.
   Google Play Billing (10% + 5% billing fee) = ~$0.75 and ~$1.50.
-- **Recommended Dec 29, NOT YET APPROVED by the owner:** do not enroll. Instead:
+- **Plan (Dec 29): do not enroll.** Step 1 is APPROVED by the owner; steps 2–3 are
+  recommended, not yet approved:
   1. v1.0.3 (versionCode 4): hide all purchase and upgrade buttons in the native app
      only; existing subscribers still sign in and keep their tier; the website keeps
      Stripe. Google allows such "consumption-only" apps. No links to web checkout.
+     *How:* `isNativeApp()` in index.html adds `native-app` to `<html>`; CSS hides
+     `.purchase-ui` and `.nav-upgrade-btn`; `blockNativePurchase()` guards every
+     purchase function. Put `purchase-ui` on any NEW upgrade button, and start any new
+     purchase function with that guard. Members can still cancel in the app.
+     *With the 1.0.3 release:* remove store screenshot 8 (it shows "Upgrade to
+     Premium — $4.99/mo") and the MEMBERSHIP TIERS section of the store description.
   2. Then add Google Play Billing (likely via RevenueCat, which has a Capacitor
      plugin), keeping Stripe on the web. Canada can then come back.
   3. Reuse the same RevenueCat setup for Apple In-App Purchase on iOS.
