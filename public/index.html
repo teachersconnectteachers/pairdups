@@ -3690,6 +3690,8 @@ async function confirmPlanChange() {
     var titleEl = document.getElementById('plan-change-title');
     var msgEl = document.getElementById('plan-change-msg');
     var btnEl = document.getElementById('plan-change-confirm-btn');
+    // The Read Receipts prompt shares this button and changes what it does, so always reset it.
+    btnEl.onclick = function() { executePlanChange(); };
 
     if (plan === 'free') {
       iconEl.textContent = '⬇️';
@@ -3896,6 +3898,8 @@ async function showUpgradeConfirm(plan) {
       + '. Your upgrade takes effect immediately.';
   }
   if (btnEl) {
+    // The Read Receipts prompt shares this button and changes what it does, so always reset it.
+    btnEl.onclick = function() { executePlanChange(); };
     btnEl.textContent = 'Confirm & Upgrade to ' + planName;
     btnEl.style.background = plan === 'gold' ? 'linear-gradient(135deg,#F59E0B,#FBBF24)' : 'var(--pink-dark)';
   }
