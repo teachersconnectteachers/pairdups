@@ -294,9 +294,12 @@ rollout, US + Canada; replaces the rejected 2 (1.0.1)). No appeal needed.
 - **✅ RESOLVED by PR #46 (Nov 30):** the pear icon files are now in the repo
   (15 `.webp` in `android/app/src/main/res/mipmap-*`, no `ic_launcher*.png`). The
   release checklist's Step 3 icon check guards this on every build.
-- **Backlog for 1.0.3:** pears look a bit small on the home screen — redo Image
-  Asset with Resize ~95–100%, and update the store hi-res icon to match so the two
-  stay consistent (the mismatch rule is what got us rejected).
+- **Bigger pears for 1.0.3 (Dec 29):** Claude generated all 15 icon files plus the
+  matching 512px store icon (`ic_launcher-playstore.png`) from the owner's
+  `pairdups-icon-launcher-1024.png` at 100%. Do NOT rerun Image Asset. The icon
+  background is now `#FFF0F5` (pale pink), and the `<monochrome>` line was removed
+  (it pointed at a solid square, so themed icons would have shown a blank tile).
+  Upload the store icon when 1.0.3 goes to Production so the two keep matching.
 
 **Version history:** `1 (1.0)` — closed test, released Oct 29. `2 (1.0.1)` —
 closed test Nov 20 (fixes PR #31–#41); promoted to Production Nov 21 → **REJECTED**
@@ -317,6 +320,16 @@ list. The owner is in Canada, so test new builds through the closed track.
 **Play policy notice (Dec 9), deadline Feb 15, 2027:** new memory-usage thresholds
 (check Play Console → Android vitals) and a code-optimization rule for apps with more
 than 10 MB of DEX code (the whole PairdUps install is ~3 MB, so it should not apply).
+
+**April 2027 — Zero-Tap Sign-In Restoration (NOT BUILT):** Play will require apps with
+sign-in to restore the login automatically when a user moves to a new Android phone
+(Restore Credentials API; support answer 17492799). Plan it alongside Play Billing.
+
+**1.0.3 contents:** purchases hidden in the app (PR #50), plan-change button fix
+(PR #51), system-bar spacing so the phone's buttons no longer cover the bottom menu
+(PR #52; the "system bars" CSS must stay LAST in the stylesheet), bigger pears.
+Release to the closed track first. On the owner's Samsung, check the bottom menu and
+typing in a chat with the keyboard open, then promote.
 
 **⚠ TOP PRIORITY OPEN ISSUE — in-app payments policy compliance (rechecked Dec 29).**
 Premium/Gold are digital subscriptions sold inside the Android app via Stripe
@@ -492,7 +505,7 @@ time is just now).
   Capacitor would regenerate its default blue-X icons. (`npx cap sync android` is
   safe.)
 - Never run Android Studio's **Image Asset** tool unless intentionally changing the
-  icon (planned for 1.0.3: bigger pears) — and then update the Play Store hi-res
+  icon — and then update the Play Store hi-res
   icon to match, and commit + PR the new icon files (as in PR #46).
 - Don't accept tool upgrades right before a release (Android Studio's "AGP Upgrade
   Assistant" / "Gradle Daemon toolchain" / "new Gradle version" prompts, npm's "new
