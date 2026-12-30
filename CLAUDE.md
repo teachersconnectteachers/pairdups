@@ -13,8 +13,8 @@ gamification (XP + badges), and Gold-only perks (saved filters, up to 12 photos,
 custom theme colors, pinned/featured listings, instant push, read receipts).
 
 Goal: finish the pre-launch checklist, wrap with Capacitor, and submit to the
-app stores. **As of Oct 24, 2026 the Android Google Play submission is well
-underway — see "Google Play submission progress" below.**
+app stores. **Android is LIVE on Google Play since Dec 7, 2026. Next: payments
+compliance, then iOS — see "Google Play submission progress" below.**
 
 ## Stack
 
@@ -179,7 +179,7 @@ deploy from there. `create-checkout` (new subscriptions), `manage-subscription`
    on the welcome/login screen — no more half-logged-in state where writes fail.
    (Brendan's suggestion, Nov 9.)
 
-## Google Play submission progress (updated Dec 10, 2026)
+## Google Play submission progress (updated Dec 29, 2026)
 
 **Store assets — DONE (all created, delivered, saved on owner's PC):**
 - App icon (512 store + 1024 launcher), feature graphic (1024×500), 8 final
@@ -307,31 +307,38 @@ so check Submission activity rather than waiting for one). **Next build must be
 `versionCode 4`.** (Uploading a bundle, even to a draft that's later discarded,
 consumes its versionCode.)
 
-**🎉 LIVE ON GOOGLE PLAY (US + Canada) as of ~Dec 2026, v1.0.2.**
+**🎉 LIVE ON GOOGLE PLAY since Dec 7, 2026, v1.0.2** (launched in US + Canada;
+public listing confirmed in incognito Dec 10).
 
-**⚠ TOP PRIORITY OPEN ISSUE (found Dec 10) — in-app payments policy compliance.**
+**Canada temporarily removed from Production (Dec 10)** until billing is compliant
+there. The change was queued in Publishing overview as "Remove 1 country / region:
+Canada"; confirm in Submission activity that it was submitted and published. The
+closed-test track keeps its own country list. The owner is in Canada, so test new
+builds through the closed track.
+
+**⚠ TOP PRIORITY OPEN ISSUE — in-app payments policy compliance (rechecked Dec 29).**
 Premium/Gold are digital subscriptions sold inside the Android app via Stripe
-(`subscribeToPlan()` → `create-checkout` → `window.location.href` to Stripe
-Checkout). Google Play's Payments policy requires Google Play Billing for digital
-goods EXCEPT in eligible regions where the developer ENROLLS in the applicable
-program (Play Console → Settings/Setup → **Alternative billing** / external links).
-- **US:** alternative billing is allowed (Epic v. Google injunction; Google's "Alternative
-  billing in the US" / "External content links" programs) — but the app is NOT yet
-  enrolled. Enroll + confirm the program's requirements (choice screen? transaction
-  reporting? fees?) before scaling.
-- **Canada:** not in the US/UK/EEA lists found; Play Billing is likely REQUIRED there.
-  Options: enroll if Canada is eligible (e.g. user choice billing), implement Play
-  Billing, or temporarily remove Canada from Production → Countries / regions (no
-  rebuild) until resolved.
-- Google's approval does NOT mean payments compliance was checked; enforcement can
-  come later (update rejection or removal). Resolve before marketing pushes.
-- **Same question blocks iOS:** Apple Guideline 3.1.1 requires In-App Purchase for
-  digital subscriptions; since May 2025 the **US storefront** may link/button out to
-  an external (Stripe) checkout without an entitlement, but other storefronts
-  (incl. Canada) still need IAP, and whether Apple also expects IAP alongside in
-  the US (3.1.3(b)) is unsettled. Decide the cross-platform payments strategy
-  (e.g. native store billing on both via RevenueCat, vs. US-only external links)
-  BEFORE building the iOS app.
+(`subscribeToPlan()` → `create-checkout` → Stripe Checkout). The live app is NOT
+enrolled in any Google program that permits this, so it is out of policy today.
+Approval did not mean payments were checked; enforcement can come later.
+- **US alternative billing program** (support.google.com/googleplay/android-developer/
+  answer/16497028): enrolling is not just a form. It requires integrating Google's
+  alternative billing APIs, reporting each US transaction within 24h, and, since
+  Oct 1, 2026, paying Google 10% on subscriptions, on top of Stripe's own fee.
+  External content links (answer/16470497) has similar terms. Both are US only.
+- **Fee comparison (approx.):** Stripe + 10% = ~$0.94 on $4.99 and ~$1.59 on $9.99.
+  Google Play Billing (10% + 5% billing fee) = ~$0.75 and ~$1.50.
+- **Recommended Dec 29, NOT YET APPROVED by the owner:** do not enroll. Instead:
+  1. v1.0.3 (versionCode 4): hide all purchase and upgrade buttons in the native app
+     only; existing subscribers still sign in and keep their tier; the website keeps
+     Stripe. Google allows such "consumption-only" apps. No links to web checkout.
+  2. Then add Google Play Billing (likely via RevenueCat, which has a Capacitor
+     plugin), keeping Stripe on the web. Canada can then come back.
+  3. Reuse the same RevenueCat setup for Apple In-App Purchase on iOS.
+- **Design risk for step 2:** one user could subscribe in both Stripe and a store.
+  Record the billing source per profile and block a second subscription.
+- **iOS:** Apple Guideline 3.1.1 requires In-App Purchase for digital subscriptions;
+  the US storefront may also link out, other storefronts (incl. Canada) may not.
 
 ## Pre-launch checklist status (code)
 
@@ -381,7 +388,7 @@ push banners are absent until v1.1.
 - **Stage 7 — Submit via Play Console. ✅ DONE.** App APPROVED Oct 29; closed test
   COMPLETED Nov 20; production access GRANTED Nov 21; v1.0.1 REJECTED Nov 26
   (launcher icon ≠ store icon); **v1.0.2 APPROVED & LIVE on Google Play (US +
-  Canada)** (resubmitted Nov 30; "Published" seen Dec 10). Open: payments-policy
+  Canada)** (resubmitted Nov 30; published Dec 7). Open: payments-policy
   compliance (see "TOP PRIORITY OPEN ISSUE" above).
 - **Stage 8 — Post-launch.** iOS via cloud Mac; updates repeat Stages 4→7.
 
