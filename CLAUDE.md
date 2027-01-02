@@ -332,13 +332,21 @@ sign-in to restore the login automatically when a user moves to a new Android ph
 **1.0.3 contents:** purchases hidden in the app (PR #50), plan-change button fix
 (PR #51), system-bar spacing so the phone's buttons no longer cover the bottom menu
 (PR #52; the "system bars" CSS must stay LAST in the stylesheet), bigger pears.
-Release to the closed track first. On the owner's Samsung, check the bottom menu and
-typing in a chat with the keyboard open, then promote.
+Owner verified on his Samsung Jan 1, 2027: bottom menu easy to tap, chat typing visible
+with the keyboard open. Next: promote to Production. First confirm that the reviewer
+account (Alex) can sign in with the exact details saved in Play Console.
 
 **For 1.0.4 — "Adjust photo" slider:** Edit Profile → Adjust on any photo; saves `face_pos`
 on `profile_photos` (and on `profiles` for the main photo). `rememberFacePos()` makes saved
 positions win over the automatic face guess (`smartFaceCenter`). Apps on 1.0.3 or older can
 still guess again when showing other people's photos. `'center 20%'` means "nothing saved".
+Verified live by the owner Jan 1.
+
+**Also for 1.0.4 — photo viewer fix:** a mouse drag moved to the next photo and the click
+that follows moved it back. `resetCarousel()` clears old handlers before each viewer opens.
+
+**Website vs. app footer:** the website KEEPS its Upgrade / "My Plan" button. Only the
+Android app hides it. Seeing it on the web does not mean an old version is loaded.
 
 **⚠ TOP PRIORITY OPEN ISSUE — in-app payments policy compliance (rechecked Dec 29).**
 Premium/Gold are digital subscriptions sold inside the Android app via Stripe
