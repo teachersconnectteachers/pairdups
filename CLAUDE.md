@@ -167,6 +167,8 @@ deploy from there. `create-checkout` (new subscriptions), `manage-subscription`
    bio (email/password deliberately excluded to protect the email-reconcile gate).
 4. **setTestTier await bug (minor, debug-only). Open but moot** — the admin UI
    (#3) now sets tiers reliably; the un-awaited debug helper is low priority.
+   **Same un-awaited pattern in `setGalleryPrimary()` ("Set as Main"): OPEN.** Its
+   Supabase updates are never awaited, so the new main photo probably isn't saved.
 5. **Session persistence + clean logout. ✅ DONE (PR #31, #33, #36).** With
    `autoRefreshToken` on, access tokens (3600s) refresh silently, so signed-in
    users stay logged in across visits — Supabase → Auth → Sessions confirmed at
@@ -306,8 +308,9 @@ closed test Nov 20 (fixes PR #31–#41); promoted to Production Nov 21 → **REJ
 Nov 26 (icon mismatch). `3 (1.0.2)` — pear launcher icon; submitted to
 **Production** Nov 30 → **APPROVED & LIVE** (Play Console → Publishing overview →
 Submission activity #7 = "Published"; noticed Dec 10 — Google sent NO approval email,
-so check Submission activity rather than waiting for one). **Next build must be
-`versionCode 4`.** (Uploading a bundle, even to a draft that's later discarded,
+so check Submission activity rather than waiting for one). `4 (1.0.3)` — **closed test**
+Dec 29 (submission #9, Published); not yet in Production. **Next build must be
+`versionCode 5`.** (Uploading a bundle, even to a draft that's later discarded,
 consumes its versionCode.)
 
 **🎉 LIVE ON GOOGLE PLAY since Dec 7, 2026, v1.0.2** (launched in US + Canada;
@@ -315,7 +318,8 @@ public listing confirmed in incognito Dec 10).
 
 **Canada temporarily removed from Production (published Dec 10, Submission activity
 #8)** until billing is compliant there. The closed-test track keeps its own country
-list. The owner is in Canada, so test new builds through the closed track.
+list. The owner is in Canada, so test new builds through the closed track, and PairdUps
+may not show up when he searches the Play Store until Canada is added back.
 
 **Play policy notice (Dec 9), deadline Feb 15, 2027:** new memory-usage thresholds
 (check Play Console → Android vitals) and a code-optimization rule for apps with more
@@ -330,6 +334,11 @@ sign-in to restore the login automatically when a user moves to a new Android ph
 (PR #52; the "system bars" CSS must stay LAST in the stylesheet), bigger pears.
 Release to the closed track first. On the owner's Samsung, check the bottom menu and
 typing in a chat with the keyboard open, then promote.
+
+**For 1.0.4 — "Adjust photo" slider:** Edit Profile → Adjust on any photo; saves `face_pos`
+on `profile_photos` (and on `profiles` for the main photo). `rememberFacePos()` makes saved
+positions win over the automatic face guess (`smartFaceCenter`). Apps on 1.0.3 or older can
+still guess again when showing other people's photos. `'center 20%'` means "nothing saved".
 
 **⚠ TOP PRIORITY OPEN ISSUE — in-app payments policy compliance (rechecked Dec 29).**
 Premium/Gold are digital subscriptions sold inside the Android app via Stripe

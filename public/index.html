@@ -440,7 +440,11 @@ input[type=checkbox]:checked + span + span{transform:translateX(20px)}
 .photo-gallery-item .photo-delete-btn{position:absolute;top:5px;right:5px;width:22px;height:22px;background:rgba(0,0,0,0.55);border:none;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2;opacity:0;transition:opacity 0.2s}
 .photo-gallery-item:hover .photo-delete-btn,.photo-gallery-item:active .photo-delete-btn{opacity:1}
 .photo-gallery-item .photo-delete-btn svg{width:12px;height:12px;stroke:#fff;fill:none;stroke-width:2.5}
-.photo-gallery-item .photo-set-main-btn{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.6);color:#fff;border:none;border-radius:50px;padding:2px 8px;font-size:9px;font-weight:700;cursor:pointer;z-index:2;opacity:0;transition:opacity 0.2s;white-space:nowrap}
+.photo-gallery-item .photo-set-main-btn{position:absolute;top:5px;left:5px;background:rgba(0,0,0,0.6);color:#fff;border:none;border-radius:50px;padding:2px 8px;font-size:9px;font-weight:700;cursor:pointer;z-index:2;opacity:0;transition:opacity 0.2s;white-space:nowrap}
+.photo-gallery-item .photo-adjust-btn{position:absolute;bottom:5px;left:5px;background:rgba(0,0,0,0.65);color:#fff;border:none;border-radius:50px;padding:6px 10px;font-size:11px;font-weight:700;line-height:1;cursor:pointer;z-index:2;font-family:inherit}
+.adjust-row{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:12px;font-weight:700;color:var(--dark)}
+.adjust-row span{width:48px;flex-shrink:0;text-align:center}
+.adjust-row input{flex:1;min-width:0;height:36px;margin:0;accent-color:var(--pink-dark);cursor:pointer}
 .photo-gallery-item:hover .photo-set-main-btn,.photo-gallery-item:active .photo-set-main-btn{opacity:1}
 .photo-gallery-item.dragging{opacity:0.5;transform:scale(0.95)}
 .photo-gallery-item .photo-order-badge{position:absolute;bottom:5px;right:5px;background:rgba(0,0,0,0.5);color:#fff;font-size:9px;font-weight:700;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;z-index:2}
@@ -1762,6 +1766,23 @@ input[type=checkbox]:checked + span + span{transform:translateX(20px)}
     <div style="display:flex;flex-direction:column;gap:10px">
       <button id="plan-change-confirm-btn" onclick="executePlanChange()" style="background:var(--pink-dark);color:#fff;border:none;border-radius:50px;padding:13px 28px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;box-shadow:0 4px 15px rgba(214,35,95,0.3)">Yes, switch plan!</button>
       <button onclick="closeModal('modal-confirm-plan')" style="background:var(--gray-light);color:var(--dark);border:none;border-radius:50px;padding:12px 28px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal-adjust-photo" onclick="if(event.target===this)closeModal('modal-adjust-photo')" style="align-items:center;justify-content:center">
+  <div class="modal-sheet" style="max-width:380px;padding:22px 20px;border-radius:24px">
+    <div style="font-size:18px;font-weight:900;color:var(--dark);text-align:center">Adjust photo</div>
+    <div style="font-size:12px;color:var(--gray);text-align:center;margin:4px 0 14px">Move the slider until your face is in view.</div>
+    <div style="position:relative;margin-bottom:30px">
+      <div style="height:200px;border-radius:16px;overflow:hidden;background:var(--gray-light)"><img id="adjust-card-img" alt="Preview of your listing photo" style="width:100%;height:100%;object-fit:cover;display:block"></div>
+      <div style="position:absolute;right:14px;bottom:-26px;width:72px;height:72px;border-radius:50%;overflow:hidden;border:3px solid #fff;background:var(--gray-light)"><img id="adjust-round-img" alt="Preview of your round profile photo" style="width:100%;height:100%;object-fit:cover;display:block"></div>
+    </div>
+    <div class="adjust-row" id="adjust-y-row"><span>Top</span><input type="range" id="adjust-y" min="0" max="100" step="1" aria-label="Move photo up or down" oninput="previewAdjustPhoto()"><span>Bottom</span></div>
+    <div class="adjust-row" id="adjust-x-row"><span>Left</span><input type="range" id="adjust-x" min="0" max="100" step="1" aria-label="Move photo left or right" oninput="previewAdjustPhoto()"><span>Right</span></div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:18px">
+      <button id="adjust-save-btn" onclick="saveAdjustPhoto()" style="background:var(--pink-dark);color:#fff;border:none;border-radius:50px;padding:13px 28px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit">Save</button>
+      <button onclick="closeModal('modal-adjust-photo')" style="background:var(--gray-light);color:var(--dark);border:none;border-radius:50px;padding:12px 28px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit">Cancel</button>
     </div>
   </div>
 </div>
@@ -7206,6 +7227,7 @@ async function loadSupabaseListings() {
         isPinned: !!row.is_pinned,
         isFeatured: !!row.is_featured
       };
+      rememberFacePos(p.photo_url, p.face_pos);
       userListings.push(d);
       renderUserListing(d, !shouldRebuildMyListings);
     });
@@ -7300,6 +7322,7 @@ async function loadSupabaseConversations() {
         else lastTime = Math.floor(diff/86400000) + 'd ago';
       }
 
+      rememberFacePos(otherUser?.photo_url, otherUser?.face_pos);
       var convo = {
         id: c.id,
         supabaseId: c.id,
@@ -8857,6 +8880,7 @@ function renderPhotoGallery() {
     if (p.isPrimary) html += '<div class="photo-primary-badge">★ Main</div>';
     else html += '<div class="photo-set-main-btn" onclick="event.stopPropagation();setGalleryPrimary(\''+p.id+'\')">Set as Main</div>';
     html += '<div class="photo-order-badge">'+(i+1)+'</div>';
+    html += '<button type="button" class="photo-adjust-btn" aria-label="Adjust photo '+(i+1)+'" onclick="event.stopPropagation();openAdjustPhoto(\''+p.id+'\')">↕ Adjust</button>';
     html += '<button class="photo-delete-btn" onclick="event.stopPropagation();confirmDeletePhoto(\''+p.id+'\')" title="Remove photo"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>';
     html += '</div>';
   });
@@ -8887,6 +8911,83 @@ function renderPhotoGallery() {
 
   // Attach drag-and-drop reorder handlers
   if (_galleryPhotos.length > 1) initGalleryDragDrop(grid);
+}
+
+// ── Adjust photo position ─────────────────────────────────
+var _adjustPhotoId = null;
+function openAdjustPhoto(photoId) {
+  var p = _galleryPhotos.find(function(x) { return String(x.id) === String(photoId); });
+  if (!p) return;
+  if (String(p.id).startsWith('temp_')) { showToast('This photo is still uploading. Please try again in a moment.'); return; }
+  _adjustPhotoId = p.id;
+  // Saved positions look like "center 20%" or "48% 30%"
+  var parts = String(p.facePos || '').split(' ');
+  var x = parseInt(parts[0], 10), y = parseInt(parts[1], 10);
+  document.getElementById('adjust-x').value = isNaN(x) ? 50 : x;
+  document.getElementById('adjust-y').value = isNaN(y) ? 20 : y;
+  var xRow = document.getElementById('adjust-x-row'), yRow = document.getElementById('adjust-y-row');
+  xRow.style.display = 'none'; yRow.style.display = 'flex';
+  openModal('modal-adjust-photo');
+  ['adjust-round-img', 'adjust-card-img'].forEach(function(id) {
+    var el = document.getElementById(id);
+    el._lastFaceSrc = p.url; // keep automatic face centering away from the preview
+    // Only show a slider that can actually move this photo
+    if (id === 'adjust-card-img') el.onload = function() {
+      var shape = el.naturalWidth / el.naturalHeight;
+      xRow.style.display = shape > 1.02 ? 'flex' : 'none';
+      yRow.style.display = shape < el.clientWidth / el.clientHeight - 0.02 ? 'flex' : 'none';
+    };
+    el.src = p.url;
+  });
+  previewAdjustPhoto();
+}
+
+function previewAdjustPhoto() {
+  var pos = document.getElementById('adjust-x').value + '% ' + document.getElementById('adjust-y').value + '%';
+  document.getElementById('adjust-card-img').style.objectPosition = pos;
+  document.getElementById('adjust-round-img').style.objectPosition = pos;
+  return pos;
+}
+
+async function saveAdjustPhoto() {
+  var p = _galleryPhotos.find(function(x) { return x.id === _adjustPhotoId; });
+  if (!p) { closeModal('modal-adjust-photo'); return; }
+  if (!navigator.onLine) { showToast("You're offline. Please reconnect and try again."); return; }
+  var pos = previewAdjustPhoto();
+  var btn = document.getElementById('adjust-save-btn');
+  btn.disabled = true; btn.textContent = 'Saving...';
+  try {
+    if (_supabase && currentUser.supabaseId) {
+      // .select() returns the changed rows, so a silently blocked save (0 rows) is caught
+      var isRow = !/^(legacy_|local_)/.test(String(p.id));
+      if (isRow) {
+        var res = await _supabase.from('profile_photos').update({ face_pos: pos }).eq('id', p.id).select('id');
+        if (res.error || !res.data || res.data.length === 0) throw (res.error || new Error('profile_photos: 0 rows updated'));
+      }
+      if (p.isPrimary) {
+        var res2 = await _supabase.from('profiles').update({ face_pos: pos }).eq('id', currentUser.supabaseId).select('id');
+        if (res2.error || !res2.data || res2.data.length === 0) throw (res2.error || new Error('profiles: 0 rows updated'));
+      }
+    }
+    p.facePos = pos;
+    facePositionCache.set(p.url, pos);
+    if (p.isPrimary) {
+      currentUser.facePos = pos;
+      if (currentUser.email) { USER_DB[currentUser.email] = Object.assign({}, currentUser); _saveDB(USER_DB); _saveSession(currentUser); }
+      syncProfileImages();
+      updateUserListingsProfile();
+    }
+    // Move every copy of this photo already on screen
+    document.querySelectorAll('img').forEach(function(img) { if (img.src === p.url) img.style.objectPosition = pos; });
+    renderPhotoGallery();
+    closeModal('modal-adjust-photo');
+    showToast('Photo position saved ✓');
+  } catch(e) {
+    console.log('[PairdUps] Photo position save failed:', e);
+    showToast("Your photo position couldn't be saved. Please try again.");
+  } finally {
+    btn.disabled = false; btn.textContent = 'Save';
+  }
 }
 
 // ── Drag-and-Drop Photo Reordering ────────────────────────
@@ -9035,6 +9136,7 @@ async function loadGalleryPhotos() {
 
     if (data && data.length > 0) {
       _galleryPhotos = data.map(function(row) {
+        rememberFacePos(row.photo_url, row.face_pos);
         return { id: row.id, url: row.photo_url, facePos: row.face_pos || 'center 20%', isPrimary: row.is_primary, displayOrder: row.display_order };
       });
       // Ensure at least one is primary
@@ -9095,6 +9197,7 @@ async function loadUserGallery(userId) {
       .limit(photoLimit);
     if (error || !data || data.length === 0) return [];
     return data.map(function(row) {
+      rememberFacePos(row.photo_url, row.face_pos);
       return { url: row.photo_url, facePos: row.face_pos || 'center 20%', isPrimary: row.is_primary };
     });
   } catch(e) { return []; }
@@ -12458,6 +12561,12 @@ document.addEventListener('click',e=>{
 // ── Smart face centering ────────────────────────────────────────────────────
 const facePositionCache = new Map();
 
+// Use a photo's saved position instead of guessing again. 'center 20%' is the
+// "nothing saved" default, so those photos still get the automatic guess.
+function rememberFacePos(url, pos) {
+  if (url && pos && pos !== 'center 20%') facePositionCache.set(url, pos);
+}
+
 async function smartFaceCenter(imgEl, src) {
   if (!src || !imgEl || imgEl._lastFaceSrc === src) return;
   imgEl._lastFaceSrc = src;
@@ -12465,6 +12574,11 @@ async function smartFaceCenter(imgEl, src) {
     imgEl.style.objectPosition = facePositionCache.get(src);
     return;
   }
+  // A saved position may arrive while we are still guessing; it always wins
+  const apply = (pos) => {
+    if (!facePositionCache.has(src)) facePositionCache.set(src, pos);
+    if (imgEl._lastFaceSrc === src) imgEl.style.objectPosition = facePositionCache.get(src);
+  };
   // Try native FaceDetector API (Chrome/Edge)
   if ('FaceDetector' in window) {
     try {
@@ -12478,8 +12592,7 @@ async function smartFaceCenter(imgEl, src) {
         const cy = Math.round((face.y + face.height / 2) / tempImg.naturalHeight * 100);
         // Pull up slightly so top of head isn't clipped
         const pos = `${cx}% ${Math.max(cy - 10, 5)}%`;
-        facePositionCache.set(src, pos);
-        imgEl.style.objectPosition = pos;
+        apply(pos);
         return;
       }
     } catch(e) {}
@@ -12511,27 +12624,23 @@ async function smartFaceCenter(imgEl, src) {
         const faceYpct = Math.round((bestRow / H) * 100);
         // Bias: pull up 8% so forehead shows, clamp between 5% and 45%
         const pos = `center ${Math.min(Math.max(faceYpct - 8, 5), 45)}%`;
-        facePositionCache.set(src, pos);
-        imgEl.style.objectPosition = pos;
+        apply(pos);
       } catch(canvasErr) {
         // CORS-tainted canvas — fall back to a sensible default
         const fallback = 'center 18%';
-        facePositionCache.set(src, fallback);
-        imgEl.style.objectPosition = fallback;
+        apply(fallback);
       }
     };
     tmpImg.onerror = () => {
       const fallback = 'center 18%';
-      facePositionCache.set(src, fallback);
-      imgEl.style.objectPosition = fallback;
+      apply(fallback);
     };
     tmpImg.src = src;
     return;
   } catch(e) {}
   // Final fallback
   const pos = 'center 18%';
-  facePositionCache.set(src, pos);
-  imgEl.style.objectPosition = pos;
+  apply(pos);
 }
 
 // === 3-DOT MENU FOR APPLIED & REQUESTS CARDS ===
