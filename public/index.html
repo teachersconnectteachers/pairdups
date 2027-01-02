@@ -11955,7 +11955,10 @@ function confirmRenameFilter() {
 
 // ── Instant Alerts for Matching PairdUps (Gold) ──────────
 // ── Instant Alerts System (Gold) ─────────────────────────
-var ALERT_CATEGORIES = ['All','Sports','Coffee','Dining','Outdoor','Bowling/Games','Cultural','Nightlife','Other'];
+// Must match the Activity Type choices on the Create a PairdUp screen, or alerts never match
+var ALERT_CATEGORIES = ['All','Bowling/Games','Coffee','Culture','Dining','Music/Shows','Outdoor','Sports','Travel','Other'];
+// Old alert names that never matched a listing, and what they become
+var OLD_ALERT_CATEGORIES = { 'Cultural': 'Culture', 'Nightlife': 'Music/Shows' };
 var _alertNotifications = [];
 
 function updateAlertBadge(count) {
@@ -11993,7 +11996,7 @@ function showAlertNotifications() {
 async function loadAlertMatches() {
   if (!_supabase || !currentUser.supabaseId) return;
   var s = _getSettings();
-  var prefs = s.alertPrefs;
+  var prefs = getAlertPreferences();
   if (!prefs || !prefs.categories || prefs.categories.length === 0) {
     renderAlertPanel([]);
     return;
@@ -12339,7 +12342,11 @@ function toggleAlertLoc(btn) {
 
 function getAlertPreferences() {
   var s = _getSettings();
-  return s.alertPrefs || { categories: [], pairType: '', locationScope: 'city' };
+  var prefs = s.alertPrefs || { categories: [], pairType: '', locationScope: 'city' };
+  // Update old category names in choices saved earlier, without repeats
+  prefs.categories = (prefs.categories || []).map(function(c) { return OLD_ALERT_CATEGORIES[c] || c; })
+    .filter(function(c, i, all) { return all.indexOf(c) === i; });
+  return prefs;
 }
 
 function setAlertPreferences(prefs) {
@@ -12425,7 +12432,7 @@ async function checkInstantAlerts() {
   if (!isGold() || !_supabase || !currentUser.supabaseId) { return; }
   var s = _getSettings();
   if (!s.instantAlerts) { return; }
-  var prefs = s.alertPrefs;
+  var prefs = getAlertPreferences();
   if (!prefs || !prefs.categories || prefs.categories.length === 0) { return; }
   // Verbose alert tracing — off by default. Toggle from console: window._DEBUG_ALERTS = true
   var _alog = window._DEBUG_ALERTS ? function(){ console.log.apply(console, arguments); } : function(){};
