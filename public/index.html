@@ -10793,7 +10793,11 @@ function toggleBtn(el) {
 let toastTimer;
 function showToast(msg) {
   const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
-  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2500);
+  // Time to read it: at least 4 seconds, up to 8 for long messages. "Saving..." style
+  // progress messages stay short because a result message follows them.
+  const text=String(msg||'');
+  const ms=/(\.\.\.|…)$/.test(text) ? 2500 : Math.min(8000, Math.max(4000, text.length*75));
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),ms);
 }
 
 // ── Character counter ─────────────────────────────────────
