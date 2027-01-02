@@ -169,8 +169,9 @@ deploy from there. `create-checkout` (new subscriptions), `manage-subscription`
    (#3) now sets tiers reliably; the un-awaited debug helper is low priority.
    **"Set as Main" had the same un-awaited bug: FIXED for 1.0.4.** It now saves first,
    checks the row count, and puts the old order back if it fails partway.
-   **`saveAlertPreferences()` (Gold instant alerts): OPEN.** Its `profiles` update is never
-   awaited, so choices stay on that device and never reach the account.
+   **`saveAlertPreferences()` (Gold instant alerts) too: FIXED for 1.0.4.** Loading the
+   saved choices also no longer switches alerts back on after a member turned them off
+   (apps on 1.0.3 or older still do that).
 5. **Session persistence + clean logout. ✅ DONE (PR #31, #33, #36).** With
    `autoRefreshToken` on, access tokens (3600s) refresh silently, so signed-in
    users stay logged in across visits — Supabase → Auth → Sessions confirmed at
@@ -335,8 +336,8 @@ sign-in to restore the login automatically when a user moves to a new Android ph
 (PR #51), system-bar spacing so the phone's buttons no longer cover the bottom menu
 (PR #52; the "system bars" CSS must stay LAST in the stylesheet), bigger pears.
 Owner verified on his Samsung Jan 1, 2027: bottom menu easy to tap, chat typing visible
-with the keyboard open. Next: promote to Production. First confirm that the reviewer
-account (Alex) can sign in with the exact details saved in Play Console.
+with the keyboard open. Reviewer account (Alex) sign-in confirmed with the
+Play Console details the same day. Next: promote to Production.
 
 **For 1.0.4 — "Adjust photo" slider:** Edit Profile → Adjust on any photo; saves `face_pos`
 on `profile_photos` (and on `profiles` for the main photo). `rememberFacePos()` makes saved
