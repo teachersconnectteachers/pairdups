@@ -486,6 +486,8 @@ input[type=checkbox]:checked + span + span{transform:translateX(20px)}
 .photo-carousel-dot.active{background:#fff;transform:scale(1.2)}
 .photo-carousel-nav{position:absolute;top:50%;transform:translateY(-50%);width:30px;height:30px;background:rgba(255,255,255,0.7);border:none;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:3;opacity:0;transition:opacity 0.2s}
 .photo-carousel:hover .photo-carousel-nav{opacity:1}
+#fs-carousel .photo-carousel-nav{opacity:1;width:44px;height:44px;background:#fff}
+#fs-carousel .photo-carousel-nav svg{width:20px;height:20px;stroke:#1A1A2E}
 .photo-carousel-nav.prev{left:8px}
 .photo-carousel-nav.next{right:8px}
 .photo-carousel-nav svg{width:14px;height:14px;stroke:var(--dark);fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
@@ -3544,16 +3546,21 @@ function showFullscreenGallery(photos) {
     overlay.id = 'fullscreen-gallery-overlay';
     overlay.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.95);z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center';
     overlay.innerHTML = '<button onclick="closeFullscreenGallery()" aria-label="Close gallery" style="position:absolute;top:calc(16px + var(--sat));right:16px;background:rgba(255,255,255,0.2);border:none;border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:10001"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>'
-      + '<div style="width:100%;max-width:500px;height:70vh;position:relative;overflow:hidden"><div class="photo-carousel" id="fs-carousel" style="height:100%"><div class="photo-carousel-track" id="fs-carousel-track" style="height:100%"></div><div class="photo-carousel-dots" id="fs-carousel-dots"></div></div></div>'
+      + '<div style="width:100%;max-width:500px;height:70vh;position:relative;overflow:hidden"><div class="photo-carousel" id="fs-carousel" style="height:100%"><div class="photo-carousel-track" id="fs-carousel-track" style="height:100%"></div><div class="photo-carousel-dots" id="fs-carousel-dots"></div>'
+      + '<button type="button" class="photo-carousel-nav prev" aria-label="Previous photo"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></button>'
+      + '<button type="button" class="photo-carousel-nav next" aria-label="Next photo"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button></div></div>'
       + '<div id="fs-gallery-counter" style="color:#fff;font-size:13px;margin-top:12px;font-weight:600"></div>';
     document.body.appendChild(overlay);
   }
   overlay.style.display = 'flex';
+  overlay.querySelectorAll('.photo-carousel-nav').forEach(function(b) { b.style.display = photos.length > 1 ? 'flex' : 'none'; });
   var counterEl = document.getElementById('fs-gallery-counter');
   if (counterEl) counterEl.textContent = photos.length > 1 ? '1 / ' + photos.length : '';
   // Use contain for fullscreen so photos aren't cropped
   setTimeout(function() {
-    initCarousel('fs-carousel', photos);
+    initCarousel('fs-carousel', photos, function(idx) {
+      if (counterEl) counterEl.textContent = (idx + 1) + ' / ' + photos.length;
+    });
     // Override img styling for fullscreen
     document.querySelectorAll('#fs-carousel-track .photo-carousel-slide img').forEach(function(img) {
       img.style.objectFit = 'contain';
@@ -7816,6 +7823,7 @@ function showDetail(title,fname,age,loc,cat,type,date,venue,desc,emoji,photo,pos
   var dTrack = document.getElementById('detail-carousel-track');
   var dDots = document.getElementById('detail-carousel-dots');
   var dCarousel = document.getElementById('detail-carousel');
+  resetCarousel(dCarousel);
   if (dCarousel) { dCarousel._inlineCarouselSetup = false; dCarousel._carouselLoading = false; }
   if (dTrack) dTrack.innerHTML = '<div class="photo-carousel-slide"><img id="d-photo" class="detail-hero-img" src="'+photo+'" alt=""></div>';
   if (dTrack) dTrack.style.cssText = 'display:flex;flex-direction:row;height:100%;transition:transform 0.3s ease;transform:translateX(0)';
@@ -9222,11 +9230,21 @@ function syncProfileImages() {
 }
 
 // ── Mini Profile Carousel (separate to avoid conflicts) ──
+// Remove a photo viewer's old mouse/touch handlers, so a previously opened
+// profile or listing can't move the photos that are showing now
+function resetCarousel(container) {
+  if (!container) return;
+  if (container._carouselAC) { container._carouselAC.abort(); container._carouselAC = null; }
+  ['ontouchstart','ontouchmove','ontouchend','onmousedown','onmousemove','onmouseup','onmouseleave','onclick'].forEach(function(h) { container[h] = null; });
+  container._wasDragged = false;
+}
+
 function initMiniCarousel(photos) {
   var track = document.getElementById('mini-carousel-track');
   var dotsWrap = document.getElementById('mini-carousel-dots');
   var container = document.getElementById('mini-carousel');
   if (!track || !dotsWrap || !container) return;
+  resetCarousel(container);
   if (!photos || photos.length <= 1) return;
 
   var slidesHtml = '';
@@ -9290,6 +9308,7 @@ function initMiniCarousel(photos) {
   container.onmouseup = function() {
     if (!isMouseDragging) return;
     isMouseDragging = false; track.classList.remove('dragging');
+    container._wasDragged = Math.abs(mouseDiffX) > 5; // the browser also sends a click after a drag
     if (Math.abs(mouseDiffX) > 40) { if (mouseDiffX < 0) goToSlide(currentIdx + 1); else goToSlide(currentIdx - 1); }
     else goToSlide(currentIdx);
     mouseDiffX = 0;
@@ -9298,14 +9317,14 @@ function initMiniCarousel(photos) {
     if (isMouseDragging) { isMouseDragging = false; track.classList.remove('dragging'); goToSlide(currentIdx); mouseDiffX = 0; }
   };
   // Tap left/right halves to navigate
-  container.addEventListener('click', function(e) {
-    if (Math.abs(diffX) > 5 || Math.abs(mouseDiffX) > 5) return;
+  container.onclick = function(e) {
+    if (container._wasDragged) { container._wasDragged = false; return; }
     if (e.target.closest('.photo-carousel-dot')) return;
     var rect = container.getBoundingClientRect();
     var tapX = e.clientX - rect.left;
     if (tapX < rect.width * 0.35) goToSlide(currentIdx - 1);
     else if (tapX > rect.width * 0.65) goToSlide(currentIdx + 1);
-  });
+  };
   goToSlide(0);
 }
 
@@ -9315,6 +9334,7 @@ function initDetailCarousel(photos) {
   var dotsWrap = document.getElementById('detail-carousel-dots');
   var container = document.getElementById('detail-carousel');
   if (!track || !dotsWrap || !container) return;
+  resetCarousel(container);
   if (!photos || photos.length <= 1) return;
 
   // Build slides
@@ -9381,6 +9401,7 @@ function initDetailCarousel(photos) {
   container.onmouseup = function() {
     if (!isMouseDragging) return;
     isMouseDragging = false; track.classList.remove('dragging');
+    container._wasDragged = Math.abs(mouseDiffX) > 5; // the browser also sends a click after a drag
     if (Math.abs(mouseDiffX) > 40) { if (mouseDiffX < 0) goToSlide(currentIdx + 1); else goToSlide(currentIdx - 1); }
     else goToSlide(currentIdx);
     mouseDiffX = 0;
@@ -9389,19 +9410,19 @@ function initDetailCarousel(photos) {
     if (isMouseDragging) { isMouseDragging = false; track.classList.remove('dragging'); goToSlide(currentIdx); mouseDiffX = 0; }
   };
   // Tap left/right halves to navigate
-  container.addEventListener('click', function(e) {
-    if (Math.abs(diffX) > 5 || Math.abs(mouseDiffX) > 5) return;
+  container.onclick = function(e) {
+    if (container._wasDragged) { container._wasDragged = false; return; }
     if (e.target.closest('.photo-carousel-dot')) return;
     var rect = container.getBoundingClientRect();
     var tapX = e.clientX - rect.left;
     if (tapX < rect.width * 0.35) goToSlide(currentIdx - 1);
     else if (tapX > rect.width * 0.65) goToSlide(currentIdx + 1);
-  });
+  };
   goToSlide(0);
 }
 
 // ── Photo Carousel Engine ─────────────────────────────────
-function initCarousel(containerId, photos) {
+function initCarousel(containerId, photos, onChange) {
   // Skip if this carousel was already set up by inline code
   var existingContainer = document.getElementById(containerId);
   if (existingContainer && existingContainer._inlineCarouselSetup) {
@@ -9416,8 +9437,7 @@ function initCarousel(containerId, photos) {
   var dotsWrap = document.getElementById(dotsId);
   if (!track || !dotsWrap) return;
 
-  // Abort any previous carousel handlers
-  if (container._carouselAC) container._carouselAC.abort();
+  resetCarousel(container);
   var ac = new AbortController();
   container._carouselAC = ac;
 
@@ -9470,6 +9490,7 @@ function initCarousel(containerId, photos) {
       if (k === idx) allDots[k].classList.add('active');
       else allDots[k].classList.remove('active');
     }
+    if (onChange) onChange(idx);
   }
 
   // Touch
@@ -9516,6 +9537,7 @@ function initCarousel(containerId, photos) {
   container.addEventListener('mouseup', function() {
     if (!isMouseDragging) return;
     isMouseDragging = false; track.classList.remove('dragging');
+    container._wasDragged = Math.abs(mouseDiffX) > 5; // the browser also sends a click after a drag
     if (Math.abs(mouseDiffX) > 40) { mouseDiffX < 0 ? goToSlide(currentIdx+1) : goToSlide(currentIdx-1); }
     else goToSlide(currentIdx);
     mouseDiffX = 0;
@@ -9526,7 +9548,10 @@ function initCarousel(containerId, photos) {
 
   // Tap left/right
   container.addEventListener('click', function(e) {
-    if (Math.abs(diffX) > 5 || Math.abs(mouseDiffX) > 5) return;
+    if (container._wasDragged) { container._wasDragged = false; return; }
+    if (e.target.closest('.photo-carousel-dot')) return;
+    var arrow = e.target.closest('.photo-carousel-nav');
+    if (arrow) { goToSlide(currentIdx + (arrow.classList.contains('next') ? 1 : -1)); return; }
     var rect = container.getBoundingClientRect();
     var tapX = e.clientX - rect.left;
     if (tapX < rect.width * 0.3) goToSlide(currentIdx - 1);
