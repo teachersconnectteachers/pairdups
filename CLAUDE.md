@@ -167,8 +167,10 @@ deploy from there. `create-checkout` (new subscriptions), `manage-subscription`
    bio (email/password deliberately excluded to protect the email-reconcile gate).
 4. **setTestTier await bug (minor, debug-only). Open but moot** — the admin UI
    (#3) now sets tiers reliably; the un-awaited debug helper is low priority.
-   **Same un-awaited pattern in `setGalleryPrimary()` ("Set as Main"): OPEN.** Its
-   Supabase updates are never awaited, so the new main photo probably isn't saved.
+   **"Set as Main" had the same un-awaited bug: FIXED for 1.0.4.** It now saves first,
+   checks the row count, and puts the old order back if it fails partway.
+   **`saveAlertPreferences()` (Gold instant alerts): OPEN.** Its `profiles` update is never
+   awaited, so choices stay on that device and never reach the account.
 5. **Session persistence + clean logout. ✅ DONE (PR #31, #33, #36).** With
    `autoRefreshToken` on, access tokens (3600s) refresh silently, so signed-in
    users stay logged in across visits — Supabase → Auth → Sessions confirmed at

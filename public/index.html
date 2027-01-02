@@ -446,6 +446,8 @@ input[type=checkbox]:checked + span + span{transform:translateX(20px)}
 .adjust-row span{width:48px;flex-shrink:0;text-align:center}
 .adjust-row input{flex:1;min-width:0;height:36px;margin:0;accent-color:var(--pink-dark);cursor:pointer}
 .photo-gallery-item:hover .photo-set-main-btn,.photo-gallery-item:active .photo-set-main-btn{opacity:1}
+/* Phones have no hover, so keep the button visible there */
+@media (hover:none){.photo-gallery-item .photo-set-main-btn{opacity:1;font-size:10px;padding:5px 8px;line-height:1}}
 .photo-gallery-item.dragging{opacity:0.5;transform:scale(0.95)}
 .photo-gallery-item .photo-order-badge{position:absolute;bottom:5px;right:5px;background:rgba(0,0,0,0.5);color:#fff;font-size:9px;font-weight:700;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;z-index:2}
 
@@ -8826,40 +8828,51 @@ async function deleteGalleryPhoto(photoId) {
   showToast('Photo removed.');
 }
 
-function setGalleryPrimary(photoId) {
-  _galleryPhotos.forEach(function(p) { p.isPrimary = false; });
+// Save the photo order, with the first photo as the main one. .select() returns
+// the changed rows, so a silently blocked save (0 rows) is caught.
+async function _saveMainPhotoOrder(list) {
+  var check = function(res) { if (res.error || !res.data || res.data.length === 0) throw (res.error || new Error('0 rows updated')); };
+  check(await _supabase.from('profile_photos').update({ is_primary: false }).eq('user_id', currentUser.supabaseId).select('id'));
+  for (var i = 0; i < list.length; i++) {
+    check(await _supabase.from('profile_photos').update({ display_order: i, is_primary: i === 0 }).eq('id', list[i].id).select('id'));
+  }
+  check(await _supabase.from('profiles').update({ photo_url: list[0].url, face_pos: list[0].facePos }).eq('id', currentUser.supabaseId).select('id'));
+}
+
+var _settingPrimary = false;
+async function setGalleryPrimary(photoId) {
+  if (_settingPrimary) return;
   var photo = _galleryPhotos.find(function(p) { return p.id === photoId; });
   if (!photo) return;
-  photo.isPrimary = true;
+  if (_galleryPhotos.some(function(p) { return String(p.id).startsWith('temp_'); })) { showToast('A photo is still uploading. Please try again in a moment.'); return; }
+  if (!navigator.onLine) { showToast("You're offline. Please reconnect and try again."); return; }
 
-  // Move to front
-  _galleryPhotos = _galleryPhotos.filter(function(p) { return p.id !== photoId; });
-  _galleryPhotos.unshift(photo);
-  _galleryPhotos.forEach(function(p, i) { p.displayOrder = i; });
-
-  // Update profile
-  currentUser.photo = photo.url;
-  currentUser.facePos = photo.facePos;
-  if (currentUser.email) { USER_DB[currentUser.email] = Object.assign({}, currentUser); _saveDB(USER_DB); _saveSession(currentUser); }
-
-  // Supabase updates
-  if (_supabase && currentUser.supabaseId) {
-    _supabase.from('profile_photos').update({ is_primary: false }).eq('user_id', currentUser.supabaseId);
-    if (!String(photoId).startsWith('temp_')) {
-      _supabase.from('profile_photos').update({ is_primary: true, display_order: 0 }).eq('id', photoId);
+  // New order: the chosen photo first, the rest unchanged
+  var newOrder = [photo].concat(_galleryPhotos.filter(function(p) { return p.id !== photoId; }));
+  _settingPrimary = true;
+  try {
+    // Save first, and only change the screen once the save is confirmed
+    if (_supabase && currentUser.supabaseId) {
+      showToast('Saving...');
+      await _saveMainPhotoOrder(newOrder);
     }
-    _supabase.from('profiles').update({ photo_url: photo.url, face_pos: photo.facePos }).eq('id', currentUser.supabaseId);
-    // Update display_order for all
-    _galleryPhotos.forEach(function(p, i) {
-      if (!String(p.id).startsWith('temp_')) {
-        _supabase.from('profile_photos').update({ display_order: i }).eq('id', p.id);
-      }
-    });
+    newOrder.forEach(function(p, n) { p.displayOrder = n; p.isPrimary = n === 0; });
+    _galleryPhotos = newOrder;
+    currentUser.photo = photo.url;
+    currentUser.facePos = photo.facePos;
+    if (currentUser.email) { USER_DB[currentUser.email] = Object.assign({}, currentUser); _saveDB(USER_DB); _saveSession(currentUser); }
+    syncProfileImages();
+    updateUserListingsProfile();
+    renderPhotoGallery();
+    showToast('Main photo updated! ✨');
+  } catch(e) {
+    console.log('[PairdUps] Set as Main failed:', e);
+    // If it stopped partway, put the old order back
+    if (_supabase && currentUser.supabaseId) { try { await _saveMainPhotoOrder(_galleryPhotos); } catch(e2) {} }
+    showToast("Your main photo couldn't be changed. Please try again.");
+  } finally {
+    _settingPrimary = false;
   }
-  syncProfileImages();
-  updateUserListingsProfile();
-  renderPhotoGallery();
-  showToast('Primary photo updated! ✨');
 }
 
 function renderPhotoGallery() {
