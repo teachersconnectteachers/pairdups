@@ -12019,7 +12019,7 @@ async function loadAlertMatches() {
       if (!l.date_val) return true;
       return l.date_val >= today;
     });
-    // Apply matching with OR logic
+    // A listing must match the location, category AND type the member chose
     var isAllCategories = prefs.categories.indexOf('All') !== -1;
     var userCity = (currentUser.loc || '').split(',')[0].trim().toLowerCase();
     var userState = (currentUser.loc || '').split(',')[1]?.trim().toLowerCase() || '';
@@ -12032,7 +12032,7 @@ async function loadAlertMatches() {
       } else if (prefs.locationScope === 'state' && userState) {
         matchesLoc = l.city && l.city.toLowerCase().indexOf(userState) !== -1;
       }
-      return matchesLoc && (matchesCat || matchesType);
+      return matchesLoc && matchesCat && matchesType;
     });
     // Remove dismissed alerts (dismissal resets when listing content changes).
     // Read/unread status (getReadAlertsMap) is display-only and never evicts
@@ -12458,7 +12458,7 @@ async function checkInstantAlerts() {
     });
     _alog('[PairdUps] Alert: after expired filter:', allListings.length);
     if (allListings.length === 0) return;
-    // Apply matching with OR logic
+    // A listing must match the location, category AND type the member chose
     var isAllCategories = prefs.categories.indexOf('All') !== -1;
     var userCity = (currentUser.loc || '').split(',')[0].trim().toLowerCase();
     var userState = (currentUser.loc || '').split(',')[1]?.trim().toLowerCase() || '';
@@ -12472,7 +12472,7 @@ async function checkInstantAlerts() {
       } else if (prefs.locationScope === 'state' && userState) {
         matchesLoc = l.city && l.city.toLowerCase().indexOf(userState) !== -1;
       }
-      return matchesLoc && (matchesCat || matchesType);
+      return matchesLoc && matchesCat && matchesType;
     });
     _alog('[PairdUps] Alert: matched:', matched.length, 'titles:', matched.map(function(m){return m.title;}));
     if (matched.length === 0) { return; }

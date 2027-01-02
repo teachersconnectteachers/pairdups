@@ -312,7 +312,7 @@ Nov 26 (icon mismatch). `3 (1.0.2)` — pear launcher icon; submitted to
 **Production** Nov 30 → **APPROVED & LIVE** (Play Console → Publishing overview →
 Submission activity #7 = "Published"; noticed Dec 10 — Google sent NO approval email,
 so check Submission activity rather than waiting for one). `4 (1.0.3)` — **closed test**
-Dec 29 (submission #9, Published); not yet in Production. **Next build must be
+Dec 29 (submission #9); **Production, LIVE** (submission #10, Jan 1–2, 2027). **Next build must be
 `versionCode 5`.** (Uploading a bundle, even to a draft that's later discarded,
 consumes its versionCode.)
 
@@ -337,9 +337,9 @@ sign-in to restore the login automatically when a user moves to a new Android ph
 (PR #52; the "system bars" CSS must stay LAST in the stylesheet), bigger pears.
 Owner verified on his Samsung Jan 1, 2027: bottom menu easy to tap, chat typing visible
 with the keyboard open. Reviewer account (Alex) sign-in confirmed with the
-Play Console details the same day. Promotion to Production was prepared on Jan 1 with the
-new store listing (7 screenshots, no Membership Tiers section, original store icon
-`pairdups-icon-store-512.png` kept). Confirm in Submission activity #10.
+Play Console details the same day. **LIVE in Production (US) since Jan 2, 2027**
+(submission #10), with the new store listing: 7 screenshots, no Membership Tiers section,
+original store icon `pairdups-icon-store-512.png` kept.
 
 **For 1.0.4 — "Adjust photo" slider:** Edit Profile → Adjust on any photo; saves `face_pos`
 on `profile_photos` (and on `profiles` for the main photo). `rememberFacePos()` makes saved
@@ -352,17 +352,16 @@ that follows moved it back. `resetCarousel()` clears old handlers before each vi
 
 **Also for 1.0.4 — alert categories:** `ALERT_CATEGORIES` must match the Activity Type list on
 the Create screen. Old saved names are converted in `getAlertPreferences()`.
-**OPEN, owner to decide:** alert matching is location AND (category OR type). With Type = All,
-every category matches, so the category choice does nothing.
+Alerts must match location AND category AND type (owner decision, Jan 2; it used to be
+category OR type). The rule is in `checkInstantAlerts()` and `loadAlertMatches()`: change both.
 
 **Website vs. app footer:** the website KEEPS its Upgrade / "My Plan" button. Only the
 Android app hides it. Seeing it on the web does not mean an old version is loaded.
 
-**⚠ TOP PRIORITY OPEN ISSUE — in-app payments policy compliance (rechecked Dec 29).**
-Premium/Gold are digital subscriptions sold inside the Android app via Stripe
-(`subscribeToPlan()` → `create-checkout` → Stripe Checkout). The live app is NOT
-enrolled in any Google program that permits this, so it is out of policy today.
-Approval did not mean payments were checked; enforcement can come later.
+**In-app payments policy — step 1 DONE with 1.0.3 (live Jan 2, 2027).** Premium/Gold are
+digital subscriptions sold through Stripe, which Google doesn't allow inside the app, so
+1.0.3 hides and blocks all purchases there. Phones still on 1.0.2 or older keep the old
+buttons until they update. Next: step 2 below (Google Play Billing), then Canada.
 - **US alternative billing program** (support.google.com/googleplay/android-developer/
   answer/16497028): enrolling is not just a form. It requires integrating Google's
   alternative billing APIs, reporting each US transaction within 24h, and, since
@@ -438,7 +437,7 @@ push banners are absent until v1.1.
   COMPLETED Nov 20; production access GRANTED Nov 21; v1.0.1 REJECTED Nov 26
   (launcher icon ≠ store icon); **v1.0.2 APPROVED & LIVE on Google Play (US +
   Canada)** (resubmitted Nov 30; published Dec 7). Open: payments-policy
-  compliance (see "TOP PRIORITY OPEN ISSUE" above).
+  compliance (see "In-app payments policy" above).
 - **Stage 8 — Post-launch.** iOS via cloud Mac; updates repeat Stages 4→7.
 
 ### Releasing a new Android build (do this for ANY index.html change)
