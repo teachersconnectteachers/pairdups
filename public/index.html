@@ -4079,8 +4079,9 @@ async function loadSubscriptionStatus() {
               pairType: srvPrefs.pairType || '',
               locationScope: srvPrefs.locationScope || 'city'
             });
-            // If the user has saved prefs on the server, instant alerts are on
-            if (srvPrefs.categories.length > 0) saveSetting('instantAlerts', true);
+            // Saved prefs switch alerts on, unless the account already has an on/off choice
+            var alertsChoice = profile.user_settings && profile.user_settings.instantAlerts;
+            if (srvPrefs.categories.length > 0 && typeof alertsChoice !== 'boolean') saveSetting('instantAlerts', true);
             console.log('[PairdUps] Alert preferences synced from server');
           }
         }
@@ -12371,7 +12372,7 @@ function loadAlertPreferences() {
   }
 }
 
-function saveAlertPreferences() {
+async function saveAlertPreferences() {
   var prefs = getAlertPreferences();
   if (prefs.categories.length === 0) {
     showToast('Please select at least one category or "All"');
@@ -12382,10 +12383,20 @@ function saveAlertPreferences() {
   localStorage.setItem('pu_dismissed_alerts', '{}');
   localStorage.setItem('pu_read_alerts', '{}');
   saveSetting('instantAlerts', true);
+  // Save to the account so the choices follow the member to other devices.
+  // .select() returns the changed rows, so a silently blocked save (0 rows) is caught.
+  var savedToAccount = true;
   if (_supabase && currentUser.supabaseId) {
-    _supabase.from('profiles').update({ alert_preferences: prefs }).eq('id', currentUser.supabaseId);
+    try {
+      var res = await _supabase.from('profiles').update({ alert_preferences: prefs }).eq('id', currentUser.supabaseId).select('id');
+      if (res.error || !res.data || res.data.length === 0) throw (res.error || new Error('0 rows updated'));
+    } catch(e) {
+      savedToAccount = false;
+      console.log('[PairdUps] Alert preferences save failed:', e);
+    }
   }
-  showToast('Alert preferences saved! 🔔 You\'ll be notified of matching PairdUps.');
+  if (savedToAccount) showToast('Alert preferences saved! 🔔 You\'ll be notified of matching PairdUps.');
+  else showToast("Saved on this device only. Please check your connection and tap Save again.");
   showAlertBellForGold();
   // Run alert check immediately
   setTimeout(checkInstantAlerts, 1000);
