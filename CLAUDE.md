@@ -304,7 +304,7 @@ rollout, US + Canada; replaces the rejected 2 (1.0.1)). No appeal needed.
   `pairdups-icon-launcher-1024.png` at 100%. Do NOT rerun Image Asset. The icon
   background is now `#FFF0F5` (pale pink), and the `<monochrome>` line was removed
   (it pointed at a solid square, so themed icons would have shown a blank tile).
-  Upload the store icon when 1.0.3 goes to Production so the two keep matching.
+  The store listing keeps its original icon, whose pears are bigger still (same artwork).
 
 **Version history:** `1 (1.0)` — closed test, released Oct 29. `2 (1.0.1)` —
 closed test Nov 20 (fixes PR #31–#41); promoted to Production Nov 21 → **REJECTED**
@@ -337,7 +337,9 @@ sign-in to restore the login automatically when a user moves to a new Android ph
 (PR #52; the "system bars" CSS must stay LAST in the stylesheet), bigger pears.
 Owner verified on his Samsung Jan 1, 2027: bottom menu easy to tap, chat typing visible
 with the keyboard open. Reviewer account (Alex) sign-in confirmed with the
-Play Console details the same day. Next: promote to Production.
+Play Console details the same day. Promotion to Production was prepared on Jan 1 with the
+new store listing (7 screenshots, no Membership Tiers section, original store icon
+`pairdups-icon-store-512.png` kept). Confirm in Submission activity #10.
 
 **For 1.0.4 — "Adjust photo" slider:** Edit Profile → Adjust on any photo; saves `face_pos`
 on `profile_photos` (and on `profiles` for the main photo). `rememberFacePos()` makes saved
@@ -347,6 +349,11 @@ Verified live by the owner Jan 1.
 
 **Also for 1.0.4 — photo viewer fix:** a mouse drag moved to the next photo and the click
 that follows moved it back. `resetCarousel()` clears old handlers before each viewer opens.
+
+**Also for 1.0.4 — alert categories:** `ALERT_CATEGORIES` must match the Activity Type list on
+the Create screen. Old saved names are converted in `getAlertPreferences()`.
+**OPEN, owner to decide:** alert matching is location AND (category OR type). With Type = All,
+every category matches, so the category choice does nothing.
 
 **Website vs. app footer:** the website KEEPS its Upgrade / "My Plan" button. Only the
 Android app hides it. Seeing it on the web does not mean an old version is loaded.
